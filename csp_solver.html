@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSP Map Coloring Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+        
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .controls {
+            padding: 20px 30px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .control-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-secondary {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #059669;
+        }
+        
+        .btn-danger {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #4b5563;
+        }
+        
+        select {
+            padding: 10px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            color: #1f2937;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .visualization-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .visualization-panel h2 {
+            color: #1f2937;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #3b82f6;
+            padding-bottom: 10px;
+        }
+        
+        #canvas {
+            width: 100%;
+            height: 550px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+        
+        .info-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .info-section {
+            margin-bottom: 25px;
+        }
+        
+        .info-section h3 {
+            color: #3b82f6;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            font-weight: 600;
+            color: #4b5563;
+        }
+        
+        .stat-value {
+            color: #3b82f6;
+            font-weight: 700;
+        }
+        
+        .constraint-list {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+            font-size: 13px;
+            line-height: 1.8;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .legend {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+        
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            border: 2px solid #333;
+        }
+        
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-button">← Portfolio</a>
+            <h1>Constraint Satisfaction Problem</h1>
+            <p>Australia Map Coloring using Backtracking Search</p>
+        </header>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label style="font-weight: 600; color: #4b5563;">Constraints:</label>
+                <select id="constraintMode">
+                    <option value="none">No Forced Colors</option>
+                    <option value="wa-blue">Force WA = Blue</option>
+                    <option value="wa-t-blue">Force WA & T = Blue</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <button class="btn btn-primary" onclick="runCSP()">Solve CSP</button>
+                <button class="btn btn-secondary" onclick="stepCSP()">Step Through</button>
+                <button class="btn btn-danger" onclick="resetCSP()">Reset</button>
+            </div>
+            
+            <div class="control-group">
+                <button class="btn btn-secondary" onclick="window.location.href='type_inference.html'" style="background: #8b5cf6;">
+                    Type Inference →
+                </button>
+            </div>
+            
+            <div class="control-group">
+                <label style="font-weight: 600; color: #4b5563;">Speed:</label>
+                <input type="range" id="speedControl" min="1" max="10" value="5" step="1" style="width: 120px;">
+                <span id="speedValue" style="color: #6b7280; font-size: 14px;">5</span>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="visualization-panel">
+                <h2>Australia Map</h2>
+                <canvas id="canvas"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ef4444;"></div>
+                        <span><strong>Red</strong> - Available color</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #10b981;"></div>
+                        <span><strong>Green</strong> - Available color</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #3b82f6;"></div>
+                        <span><strong>Blue</strong> - Available color</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #d1d5db;"></div>
+                        <span><strong>Gray</strong> - Unassigned region</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <div class="info-section">
+                    <h3>Solution Status</h3>
+                    <div class="stat">
+                        <span class="stat-label">Status:</span>
+                        <span class="stat-value" id="status">Not Started</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Assignments Made:</span>
+                        <span class="stat-value" id="assignments">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Backtracks:</span>
+                        <span class="stat-value" id="backtracks">0</span>
+                    </div>
+                </div>
+                
+                <div class="info-section">
+                    <h3>Current Assignment</h3>
+                    <div class="constraint-list" id="currentAssignment">
+                        No assignments yet
+                    </div>
+                </div>
+                
+                <div class="info-section">
+                    <h3>Adjacency Constraints</h3>
+                    <div class="constraint-list" id="constraints">
+                        WA ≠ NT<br>
+                        WA ≠ SA<br>
+                        NT ≠ SA<br>
+                        NT ≠ Q<br>
+                        SA ≠ Q<br>
+                        SA ≠ NSW<br>
+                        SA ≠ V<br>
+                        Q ≠ NSW<br>
+                        V ≠ NSW
+                    </div>
+                </div>
+                
+                <div class="info-section">
+                    <h3>Algorithm Info</h3>
+                    <div class="constraint-list">
+                        <strong>Backtracking Search:</strong> Systematically assigns colors to regions while checking constraints. Backtracks when a constraint is violated.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Australia map regions and their positions
+        const regions = {
+            'WA': { x: 150, y: 250, name: 'Western Australia' },
+            'NT': { x: 300, y: 180, name: 'Northern Territory' },
+            'SA': { x: 320, y: 300, name: 'South Australia' },
+            'Q': { x: 420, y: 200, name: 'Queensland' },
+            'NSW': { x: 460, y: 320, name: 'New South Wales' },
+            'V': { x: 420, y: 380, name: 'Victoria' },
+            'T': { x: 480, y: 450, name: 'Tasmania' }
+        };
+
+        // Adjacencies
+        const adjacencies = [
+            ['WA', 'NT'], ['WA', 'SA'],
+            ['NT', 'SA'], ['NT', 'Q'],
+            ['SA', 'Q'], ['SA', 'NSW'],
+            ['SA', 'V'], ['Q', 'NSW'],
+            ['V', 'NSW']
+        ];
+
+        const colors = {
+            'red': '#ef4444',
+            'green': '#10b981',
+            'blue': '#3b82f6',
+            'unassigned': '#d1d5db'
+        };
+
+        // Canvas setup
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // CSP state
+        let assignment = {};
+        let assignmentCount = 0;
+        let backtrackCount = 0;
+        let solving = false;
+        let solutionSteps = [];
+        let currentStep = 0;
+
+        function initAssignment() {
+            const mode = document.getElementById('constraintMode').value;
+            assignment = {};
+            for (let region in regions) {
+                assignment[region] = null;
+            }
+            
+            if (mode === 'wa-blue') {
+                assignment['WA'] = 'blue';
+            } else if (mode === 'wa-t-blue') {
+                assignment['WA'] = 'blue';
+                assignment['T'] = 'blue';
+            }
+            
+            assignmentCount = 0;
+            backtrackCount = 0;
+        }
+
+        function isComplete() {
+            return Object.values(assignment).every(v => v !== null);
+        }
+
+        function isConsistent(region, color) {
+            const mode = document.getElementById('constraintMode').value;
+            
+            // Check unary constraints
+            if (mode === 'wa-blue' && region === 'WA' && color !== 'blue') return false;
+            if (mode === 'wa-t-blue') {
+                if (region === 'WA' && color !== 'blue') return false;
+                if (region === 'T' && color !== 'blue') return false;
+            }
+            
+            // Check binary constraints (adjacency)
+            for (let [r1, r2] of adjacencies) {
+                if (r1 === region && assignment[r2] === color) return false;
+                if (r2 === region && assignment[r1] === color) return false;
+            }
+            
+            return true;
+        }
+
+        function* backtrackingGenerator() {
+            function* solve() {
+                if (isComplete()) {
+                    yield { type: 'solution', assignment: {...assignment} };
+                    return true;
+                }
+                
+                // Select unassigned variable
+                let region = null;
+                for (let r in assignment) {
+                    if (assignment[r] === null) {
+                        region = r;
+                        break;
+                    }
+                }
+                
+                yield { type: 'select', region, assignment: {...assignment} };
+                
+                // Try each color
+                for (let color of ['red', 'green', 'blue']) {
+                    if (isConsistent(region, color)) {
+                        assignment[region] = color;
+                        assignmentCount++;
+                        yield { type: 'assign', region, color, assignment: {...assignment} };
+                        
+                        const result = yield* solve();
+                        if (result) return true;
+                        
+                        // Backtrack
+                        assignment[region] = null;
+                        backtrackCount++;
+                        yield { type: 'backtrack', region, assignment: {...assignment} };
+                    }
+                }
+                
+                return false;
+            }
+            
+            yield* solve();
+        }
+
+        function drawMap() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const scaleX = canvas.width / 600;
+            const scaleY = canvas.height / 500;
+            
+            // Draw edges
+            ctx.strokeStyle = '#4b5563';
+            ctx.lineWidth = 2;
+            for (let [r1, r2] of adjacencies) {
+                const pos1 = regions[r1];
+                const pos2 = regions[r2];
+                ctx.beginPath();
+                ctx.moveTo(pos1.x * scaleX, pos1.y * scaleY);
+                ctx.lineTo(pos2.x * scaleX, pos2.y * scaleY);
+                ctx.stroke();
+            }
+            
+            // Draw regions
+            for (let region in regions) {
+                const pos = regions[region];
+                const color = assignment[region] ? colors[assignment[region]] : colors['unassigned'];
+                
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(pos.x * scaleX, pos.y * scaleY, 40 * Math.min(scaleX, scaleY), 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = '#1f2937';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                // Region label
+                ctx.fillStyle = assignment[region] === 'green' ? '#1f2937' : '#1f2937';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(region, pos.x * scaleX, pos.y * scaleY);
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('assignments').textContent = assignmentCount;
+            document.getElementById('backtracks').textContent = backtrackCount;
+            
+            let assignmentText = '';
+            for (let region in assignment) {
+                const color = assignment[region] || 'unassigned';
+                assignmentText += `${region}: ${color}<br>`;
+            }
+            document.getElementById('currentAssignment').innerHTML = assignmentText;
+        }
+
+        let solver = null;
+        let animationInterval = null;
+
+        function getAnimationDelay() {
+            const speed = parseInt(document.getElementById('speedControl').value);
+            return 2200 - (speed * 200);
+        }
+
+        function runCSP() {
+            resetCSP();
+            initAssignment();
+            solver = backtrackingGenerator();
+            
+            document.getElementById('status').textContent = 'Solving...';
+            
+            const speed = getAnimationDelay();
+            animationInterval = setInterval(() => {
+                const result = solver.next();
+                
+                if (result.done) {
+                    clearInterval(animationInterval);
+                    document.getElementById('status').textContent = 'Complete!';
+                } else {
+                    const step = result.value;
+                    
+                    if (step.type === 'solution') {
+                        document.getElementById('status').textContent = 'Solution Found!';
+                        assignment = step.assignment;
+                    } else if (step.type === 'assign') {
+                        document.getElementById('status').textContent = `Assigned ${step.region} = ${step.color}`;
+                    } else if (step.type === 'backtrack') {
+                        document.getElementById('status').textContent = `Backtracking from ${step.region}`;
+                    }
+                    
+                    drawMap();
+                    updateDisplay();
+                }
+            }, speed);
+        }
+
+        function stepCSP() {
+            if (!solver) {
+                initAssignment();
+                solver = backtrackingGenerator();
+                document.getElementById('status').textContent = 'Stepping...';
+            }
+            
+            const result = solver.next();
+            
+            if (result.done) {
+                document.getElementById('status').textContent = 'Complete!';
+            } else {
+                const step = result.value;
+                
+                if (step.type === 'solution') {
+                    document.getElementById('status').textContent = 'Solution Found!';
+                    assignment = step.assignment;
+                } else if (step.type === 'assign') {
+                    document.getElementById('status').textContent = `Assigned ${step.region} = ${step.color}`;
+                } else if (step.type === 'backtrack') {
+                    document.getElementById('status').textContent = `Backtracking from ${step.region}`;
+                }
+                
+                drawMap();
+                updateDisplay();
+            }
+        }
+
+        function resetCSP() {
+            if (animationInterval) {
+                clearInterval(animationInterval);
+            }
+            solver = null;
+            initAssignment();
+            drawMap();
+            updateDisplay();
+            document.getElementById('status').textContent = 'Reset';
+        }
+
+        // Speed control
+        document.getElementById('speedControl').addEventListener('input', function(e) {
+            document.getElementById('speedValue').textContent = e.target.value;
+        });
+
+        // Initialize
+        initAssignment();
+        drawMap();
+        updateDisplay();
+    </script>
+</body>
+</html>

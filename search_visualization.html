@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Search Algorithms - Romania Route Problem</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+        
+        .controls {
+            padding: 20px 30px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .control-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-danger {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #4b5563;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(107, 114, 128, 0.4);
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .visualization-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .visualization-panel h2 {
+            color: #1f2937;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #3b82f6;
+            padding-bottom: 10px;
+        }
+        
+        #canvas {
+            width: 100%;
+            height: 550px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+        
+        .info-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .info-section {
+            margin-bottom: 25px;
+        }
+        
+        .info-section h3 {
+            color: #3b82f6;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            font-weight: 600;
+            color: #4b5563;
+        }
+        
+        .stat-value {
+            color: #3b82f6;
+            font-weight: 700;
+        }
+        
+        .path-display {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #1f2937;
+        }
+        
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .algorithm-select {
+            padding: 10px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            color: #1f2937;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .algorithm-select:hover {
+            border-color: #3b82f6;
+        }
+        
+        .algorithm-select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .control-group {
+                justify-content: center;
+            }
+            
+            .back-button {
+                position: static;
+                transform: none;
+                margin-bottom: 15px;
+                width: fit-content;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            
+            header {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-button">← Portfolio</a>
+            <h1>AI Search Algorithms Visualization</h1>
+            <p>Interactive demonstration of Breadth-First Search vs Uniform Cost Search on the Romania Map Problem</p>
+        </header>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label style="font-weight: 600; color: #4b5563;">Algorithm:</label>
+                <select class="algorithm-select" id="algorithmSelect">
+                    <option value="bfs">Breadth-First Search (BFS)</option>
+                    <option value="ucs">Uniform Cost Search (UCS)</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <button class="btn btn-primary" onclick="runSearch()">Run Search</button>
+                <button class="btn btn-secondary" onclick="stepSearch()">Step Through</button>
+                <button class="btn btn-danger" onclick="resetVisualization()">Reset</button>
+            </div>
+            
+            <div class="control-group">
+                <label style="font-weight: 600; color: #4b5563;">Speed:</label>
+                <input type="range" id="speedControl" min="1" max="10" value="5" step="1" style="width: 120px;">
+                <span id="speedValue" style="color: #6b7280; font-size: 14px;">5</span>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="visualization-panel">
+                <h2>Map Visualization</h2>
+                <canvas id="canvas"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #48bb78;"></div>
+                        <span>Start (Arad)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f56565;"></div>
+                        <span>Goal (Bucharest)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffd700;"></div>
+                        <span>Current Node</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #90cdf4;"></div>
+                        <span>Explored</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #fc8181;"></div>
+                        <span>Frontier</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #667eea;"></div>
+                        <span>Solution Path</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <div class="info-section">
+                    <h3>Algorithm Information</h3>
+                    <div id="algorithmInfo"></div>
+                </div>
+                
+                <div class="info-section">
+                    <h3>Search Statistics</h3>
+                    <div class="stat">
+                        <span class="stat-label">Nodes Explored:</span>
+                        <span class="stat-value" id="nodesExplored">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Frontier Size:</span>
+                        <span class="stat-value" id="frontierSize">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Path Length:</span>
+                        <span class="stat-value" id="pathLength">-</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Total Cost:</span>
+                        <span class="stat-value" id="totalCost">-</span>
+                    </div>
+                </div>
+                
+                <div class="info-section">
+                    <h3>Solution Path</h3>
+                    <div class="path-display" id="pathDisplay">
+                        Run search to see the solution path...
+                    </div>
+                </div>
+                
+                <div class="info-section">
+                    <h3>Current Status</h3>
+                    <div class="path-display" id="statusDisplay">
+                        Ready to start search
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Romania map data with NEW connection Sibiu -> Bucharest
+        const romaniaMap = {
+            locations: {
+                'A': [76, 497], 'B': [400, 327], 'C': [246, 285], 'D': [160, 296],
+                'E': [558, 294], 'F': [285, 460], 'G': [368, 257], 'H': [548, 355],
+                'I': [488, 535], 'L': [162, 379], 'M': [160, 343], 'N': [407, 561],
+                'O': [117, 580], 'P': [311, 372], 'R': [227, 412], 'S': [187, 463],
+                'T': [83, 414], 'U': [471, 363], 'V': [535, 473], 'Z': [92, 539]
+            },
+            connections: {
+                'O-Z': 71, 'O-S': 151, 'A-Z': 75, 'A-S': 140, 'A-T': 118,
+                'L-T': 111, 'L-M': 70, 'D-M': 75, 'C-D': 120, 'C-R': 146,
+                'C-P': 138, 'R-S': 80, 'F-S': 99, 'B-F': 211, 'B-P': 101,
+                'B-G': 90, 'B-U': 85, 'H-U': 98, 'E-H': 86, 'U-V': 142,
+                'I-V': 92, 'I-N': 87, 'P-R': 97, 'S-B': 280  // NEW CONNECTION
+            }
+        };
+
+        // Build adjacency list
+        const neighbors = {};
+        const distances = {};
+        
+        Object.keys(romaniaMap.locations).forEach(city => {
+            neighbors[city] = [];
+        });
+        
+        Object.entries(romaniaMap.connections).forEach(([edge, dist]) => {
+            const [city1, city2] = edge.split('-');
+            neighbors[city1].push(city2);
+            neighbors[city2].push(city1);
+            distances[`${city1}-${city2}`] = dist;
+            distances[`${city2}-${city1}`] = dist;
+        });
+
+        // Canvas setup
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Scale coordinates to canvas with maximum spacing
+        function scalePoint(x, y) {
+            const padding = 40;
+            const scaleX = (canvas.width - 2 * padding) / 600;
+            const scaleY = (canvas.height - 2 * padding) / 600;
+            return [x * scaleX + padding, canvas.height - (y * scaleY + padding)];
+        }
+
+        // Search state
+        let searchState = {
+            explored: [],
+            frontier: [],
+            current: null,
+            path: [],
+            isComplete: false,
+            algorithm: 'bfs'
+        };
+
+        // BFS implementation
+        function* bfsGenerator(start, goal) {
+            const queue = [{city: start, path: [start], cost: 0}];
+            const visited = new Set([start]);
+            
+            while (queue.length > 0) {
+                yield {
+                    frontier: queue.map(n => n.city),
+                    explored: Array.from(visited),
+                    current: queue[0].city
+                };
+                
+                const node = queue.shift();
+                
+                if (node.city === goal) {
+                    return {
+                        path: node.path,
+                        cost: node.cost,
+                        success: true
+                    };
+                }
+                
+                for (const neighbor of neighbors[node.city]) {
+                    if (!visited.has(neighbor)) {
+                        visited.add(neighbor);
+                        const edgeCost = distances[`${node.city}-${neighbor}`];
+                        queue.push({
+                            city: neighbor,
+                            path: [...node.path, neighbor],
+                            cost: node.cost + edgeCost
+                        });
+                    }
+                }
+            }
+            
+            return { success: false };
+        }
+
+        // UCS implementation
+        function* ucsGenerator(start, goal) {
+            const pq = [{city: start, path: [start], cost: 0}];
+            const visited = new Map([[start, 0]]);
+            
+            while (pq.length > 0) {
+                pq.sort((a, b) => a.cost - b.cost);
+                
+                yield {
+                    frontier: pq.map(n => n.city),
+                    explored: Array.from(visited.keys()),
+                    current: pq[0].city
+                };
+                
+                const node = pq.shift();
+                
+                if (node.city === goal) {
+                    return {
+                        path: node.path,
+                        cost: node.cost,
+                        success: true
+                    };
+                }
+                
+                for (const neighbor of neighbors[node.city]) {
+                    const edgeCost = distances[`${node.city}-${neighbor}`];
+                    const newCost = node.cost + edgeCost;
+                    
+                    if (!visited.has(neighbor) || newCost < visited.get(neighbor)) {
+                        visited.set(neighbor, newCost);
+                        pq.push({
+                            city: neighbor,
+                            path: [...node.path, neighbor],
+                            cost: newCost
+                        });
+                    }
+                }
+            }
+            
+            return { success: false };
+        }
+
+        let searchGenerator = null;
+        let animationInterval = null;
+
+        function drawMap() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw edges FIRST (so they appear behind nodes)
+            ctx.strokeStyle = '#4a5568';
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            
+            Object.entries(romaniaMap.connections).forEach(([edge, dist]) => {
+                const [city1, city2] = edge.split('-');
+                const [x1, y1] = scalePoint(...romaniaMap.locations[city1]);
+                const [x2, y2] = scalePoint(...romaniaMap.locations[city2]);
+                
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            });
+            
+            // Draw solution path on top of regular edges
+            if (searchState.path.length > 0) {
+                ctx.strokeStyle = '#5a67d8';
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+                for (let i = 0; i < searchState.path.length - 1; i++) {
+                    const [x1, y1] = scalePoint(...romaniaMap.locations[searchState.path[i]]);
+                    const [x2, y2] = scalePoint(...romaniaMap.locations[searchState.path[i + 1]]);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                }
+            }
+            
+            // Only draw distance labels if search has started (if explored, frontier, or path exists)
+            const searchStarted = searchState.explored.length > 0 || 
+                                  searchState.frontier.length > 0 || 
+                                  searchState.path.length > 0;
+            
+            if (searchStarted) {
+                // Draw distance labels on top of edges
+                Object.entries(romaniaMap.connections).forEach(([edge, dist]) => {
+                    const [city1, city2] = edge.split('-');
+                    const [x1, y1] = scalePoint(...romaniaMap.locations[city1]);
+                    const [x2, y2] = scalePoint(...romaniaMap.locations[city2]);
+                    
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    
+                    // Draw text with white stroke for visibility
+                    ctx.font = 'bold 13px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    
+                    // White outline
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 4;
+                    ctx.strokeText(dist, midX, midY);
+                    
+                    // Black text
+                    ctx.fillStyle = '#1a202c';
+                    ctx.fillText(dist, midX, midY);
+                });
+            }
+            
+            // Draw city nodes on top of everything
+            Object.entries(romaniaMap.locations).forEach(([city, [x, y]]) => {
+                const [sx, sy] = scalePoint(x, y);
+                
+                // Determine node color based on state
+                let color = '#cbd5e0';
+                let textColor = '#1a202c';
+                
+                if (city === 'A') {
+                    color = '#48bb78';
+                    textColor = '#ffffff';
+                } else if (city === 'B') {
+                    color = '#f56565';
+                    textColor = '#ffffff';
+                } else if (searchState.path.includes(city)) {
+                    color = '#5a67d8';
+                    textColor = '#ffffff';
+                } else if (searchState.current === city) {
+                    color = '#fbbf24';
+                    textColor = '#1a202c';
+                } else if (searchState.frontier.includes(city)) {
+                    color = '#f87171';
+                    textColor = '#ffffff';
+                } else if (searchState.explored.includes(city)) {
+                    color = '#60a5fa';
+                    textColor = '#ffffff';
+                }
+                
+                // Draw circle
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(sx, sy, 22, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Draw border
+                ctx.strokeStyle = '#1a202c';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                
+                // Draw city letter
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = textColor;
+                ctx.fillText(city, sx, sy);
+            });
+        }
+
+        function updateStats() {
+            document.getElementById('nodesExplored').textContent = searchState.explored.length;
+            document.getElementById('frontierSize').textContent = searchState.frontier.length;
+            document.getElementById('pathLength').textContent = 
+                searchState.path.length > 0 ? searchState.path.length : '-';
+        }
+
+        function updateAlgorithmInfo() {
+            const algo = document.getElementById('algorithmSelect').value;
+            const info = algo === 'bfs' 
+                ? '<p><strong>Breadth-First Search</strong> explores nodes level by level, guaranteeing the shortest path in terms of number of steps.</p>'
+                : '<p><strong>Uniform Cost Search</strong> always expands the node with lowest path cost, guaranteeing the optimal solution.</p>';
+            document.getElementById('algorithmInfo').innerHTML = info;
+        }
+
+        function runSearch() {
+            resetVisualization();
+            const algo = document.getElementById('algorithmSelect').value;
+            searchState.algorithm = algo;
+            
+            searchGenerator = algo === 'bfs' 
+                ? bfsGenerator('A', 'B')
+                : ucsGenerator('A', 'B');
+            
+            const speed = getAnimationDelay();
+            
+            animationInterval = setInterval(() => {
+                const result = searchGenerator.next();
+                
+                if (result.done) {
+                    clearInterval(animationInterval);
+                    if (result.value.success) {
+                        searchState.path = result.value.path;
+                        searchState.isComplete = true;
+                        document.getElementById('pathDisplay').textContent = 
+                            result.value.path.join(' → ');
+                        document.getElementById('totalCost').textContent = result.value.cost;
+                        document.getElementById('statusDisplay').textContent = 
+                            `✓ Solution found! Path: ${result.value.path.join(' → ')}`;
+                    } else {
+                        document.getElementById('statusDisplay').textContent = '✗ No solution found';
+                    }
+                } else {
+                    searchState.explored = result.value.explored;
+                    searchState.frontier = result.value.frontier;
+                    searchState.current = result.value.current;
+                    document.getElementById('statusDisplay').textContent = 
+                        `Exploring: ${result.value.current}`;
+                }
+                
+                updateStats();
+                drawMap();
+            }, speed);
+        }
+
+        function stepSearch() {
+            if (!searchGenerator) {
+                const algo = document.getElementById('algorithmSelect').value;
+                searchGenerator = algo === 'bfs' 
+                    ? bfsGenerator('A', 'B')
+                    : ucsGenerator('A', 'B');
+            }
+            
+            const result = searchGenerator.next();
+            
+            if (result.done) {
+                if (result.value.success) {
+                    searchState.path = result.value.path;
+                    searchState.isComplete = true;
+                    document.getElementById('pathDisplay').textContent = 
+                        result.value.path.join(' → ');
+                    document.getElementById('totalCost').textContent = result.value.cost;
+                    document.getElementById('statusDisplay').textContent = 
+                        `✓ Solution found! Path: ${result.value.path.join(' → ')}`;
+                }
+            } else {
+                searchState.explored = result.value.explored;
+                searchState.frontier = result.value.frontier;
+                searchState.current = result.value.current;
+                document.getElementById('statusDisplay').textContent = 
+                    `Exploring: ${result.value.current}`;
+            }
+            
+            updateStats();
+            drawMap();
+        }
+
+        function resetVisualization() {
+            if (animationInterval) {
+                clearInterval(animationInterval);
+            }
+            searchGenerator = null;
+            searchState = {
+                explored: [],
+                frontier: [],
+                current: null,
+                path: [],
+                isComplete: false
+            };
+            document.getElementById('pathDisplay').textContent = 'Run search to see the solution path...';
+            document.getElementById('statusDisplay').textContent = 'Ready to start search';
+            document.getElementById('totalCost').textContent = '-';
+            updateStats();
+            drawMap();
+        }
+
+        // Speed control - convert slider value (1-10) to delay (higher = faster = lower delay)
+        document.getElementById('speedControl').addEventListener('input', function(e) {
+            const speed = parseInt(e.target.value);
+            document.getElementById('speedValue').textContent = speed;
+        });
+
+        // Helper function to convert speed slider to milliseconds delay
+        function getAnimationDelay() {
+            const speed = parseInt(document.getElementById('speedControl').value);
+            // Speed 1 = 2000ms, Speed 10 = 200ms (inverted)
+            return 2200 - (speed * 200);
+        }
+
+        document.getElementById('algorithmSelect').addEventListener('change', updateAlgorithmInfo);
+
+        // Initialize - draw initial map
+        updateAlgorithmInfo();
+        drawMap(); // Draw map immediately on page load
+    </script>
+</body>
+</html>

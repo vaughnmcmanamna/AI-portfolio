@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Projects Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            padding: 60px 20px;
+        }
+        
+        header h1 {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+        
+        header p {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+        
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            padding: 40px 20px;
+        }
+        
+        .project-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .project-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .project-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            color: white;
+        }
+        
+        .project-card.search .project-image {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);
+        }
+        
+        .project-card.csp .project-image {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .project-card.grid .project-image {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .project-content {
+            padding: 25px;
+        }
+        
+        .project-content h2 {
+            color: #1f2937;
+            font-size: 1.6em;
+            margin-bottom: 12px;
+        }
+        
+        .project-content p {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .tag {
+            background: #eff6ff;
+            color: #3b82f6;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .project-link {
+            display: inline-block;
+            background: #3b82f6;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+        
+        .project-link:hover {
+            background: #2563eb;
+        }
+        
+        .coming-soon {
+            background: #e5e7eb;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+        
+        .coming-soon:hover {
+            background: #e5e7eb;
+            transform: none;
+        }
+        
+        .coming-soon .project-link {
+            background: #9ca3af;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.5em;
+            }
+            
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Projects Portfolio</h1>
+            <p>Exploring Artificial Intelligence through Interactive Visualizations</p>
+        </header>
+        
+        <div class="projects-grid">
+            <!-- Search Algorithms Project -->
+            <div class="project-card search" onclick="window.location.href='search_visualization.html'">
+                <div class="project-image">🔍</div>
+                <div class="project-content">
+                    <h2>Search Algorithms</h2>
+                    <p>Interactive visualization of Breadth-First Search and Uniform Cost Search on the Romania Map problem. Watch algorithms explore the graph in real-time.</p>
+                    <div class="project-tags">
+                        <span class="tag">BFS</span>
+                        <span class="tag">UCS</span>
+                        <span class="tag">Graph Search</span>
+                        <span class="tag">Pathfinding</span>
+                    </div>
+                    <a href="search_visualization.html" class="project-link">View Project →</a>
+                </div>
+            </div>
+            
+            <!-- Grid Search Project -->
+            <div class="project-card grid" onclick="window.location.href='grid_search.html'">
+                <div class="project-image">🗺️</div>
+                <div class="project-content">
+                    <h2>Grid Search & Heuristics</h2>
+                    <p>Explore A* search, Manhattan distance, and custom heuristics on grid-based problems with obstacles and varying terrain costs.</p>
+                    <div class="project-tags">
+                        <span class="tag">A* Search</span>
+                        <span class="tag">Heuristics</span>
+                        <span class="tag">Grid World</span>
+                    </div>
+                    <a href="grid_search.html" class="project-link">View Project →</a>
+                </div>
+            </div>
+            
+            <!-- CSP Project -->
+            <div class="project-card csp" onclick="window.location.href='csp_solver.html'">
+                <div class="project-image">🧩</div>
+                <div class="project-content">
+                    <h2>Constraint Satisfaction</h2>
+                    <p>Solve CSP problems like map coloring and type inference using backtracking search with constraint propagation.</p>
+                    <div class="project-tags">
+                        <span class="tag">CSP</span>
+                        <span class="tag">Backtracking</span>
+                        <span class="tag">Constraints</span>
+                    </div>
+                    <a href="csp_solver.html" class="project-link">View Project →</a>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Built with HTML, CSS, and JavaScript | AI Course Projects</p>
+        </footer>
+    </div>
+</body>
+</html>
