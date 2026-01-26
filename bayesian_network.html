@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bayesian Network Inference</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+        
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .inference-panel {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .inference-panel h3 {
+            color: #10b981;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+        
+        .inference-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .network-viz {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 25px;
+        }
+        
+        .network-viz h3 {
+            color: #3b82f6;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+        
+        #networkCanvas {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .query-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .query-section h4 {
+            color: #4b5563;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 8px;
+        }
+        
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .evidence-inputs {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .evidence-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .evidence-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .evidence-item select {
+            flex: 1;
+        }
+        
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-secondary {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #059669;
+        }
+        
+        .results {
+            background: #1f2937;
+            border-radius: 8px;
+            padding: 20px;
+            color: #e5e7eb;
+            font-family: 'Courier New', monospace;
+            min-height: 200px;
+        }
+        
+        .result-header {
+            color: #60a5fa;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .algorithm-result {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .algorithm-name {
+            color: #10b981;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .prob-bar {
+            background: #374151;
+            height: 30px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .prob-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            color: white;
+            font-weight: bold;
+            transition: width 0.5s ease;
+        }
+        
+        .info-box {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .info-box h4 {
+            color: #f59e0b;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #78716c;
+            line-height: 1.6;
+            font-size: 0.9em;
+        }
+        
+        .samples-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .samples-input input {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+        }
+        
+        @media (max-width: 1200px) {
+            .inference-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-button">← Portfolio</a>
+            <h1>Bayesian Network Inference</h1>
+            <p>Medical Diagnosis with Probabilistic Reasoning</p>
+        </header>
+        
+        <div class="content">
+            <div style="background: #fffbeb; border-left: 4px solid #f59e0b; padding: 25px; border-radius: 12px; margin-bottom: 30px;">
+                <h3 style="color: #f59e0b; margin-bottom: 15px; font-size: 1.4em;">🎯 What is this?</h3>
+                <p style="color: #78716c; line-height: 1.8; margin-bottom: 12px;">
+                    A Bayesian Network represents how different medical conditions and symptoms relate to each other using probability. Think of it as a web of cause-and-effect relationships.
+                </p>
+                <p style="color: #78716c; line-height: 1.8; margin-bottom: 12px;">
+                    <strong>The Goal:</strong> Given some evidence (observations like "patient visited Asia" and "positive X-ray"), calculate the probability of different diagnoses. Three different algorithms compute the same answer in different ways:
+                </p>
+                <ul style="color: #78716c; line-height: 1.8; margin-left: 20px; margin-bottom: 12px;">
+                    <li><strong>Enumeration (Exact):</strong> Systematically considers all possible combinations</li>
+                    <li><strong>Rejection Sampling:</strong> Generates random scenarios, keeps only ones matching the evidence</li>
+                    <li><strong>Likelihood Weighting:</strong> Generates scenarios weighted by how likely they are</li>
+                </ul>
+                <p style="color: #78716c; line-height: 1.8;">
+                    Watch how the approximate methods (sampling-based) get close to the exact answer with enough samples!
+                </p>
+            </div>
+            
+            <div class="inference-panel">
+                <h3>🔍 Probabilistic Inference</h3>
+                
+                <div class="inference-grid">
+                    <div>
+                        <div class="query-section">
+                            <h4>Query Variable</h4>
+                            <div class="form-group">
+                                <label>What do you want to infer?</label>
+                                <select id="queryVar">
+                                    <option value="Dyspnea">Dyspnea (D)</option>
+                                    <option value="Either">Either T or L (E)</option>
+                                    <option value="Tuberculosis">Tuberculosis (T)</option>
+                                    <option value="LungCancer">Lung Cancer (L)</option>
+                                    <option value="Bronchitis">Bronchitis (B)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="query-section">
+                            <h4>Evidence (Observations)</h4>
+                            <div class="evidence-inputs">
+                                <div class="evidence-item">
+                                    <input type="checkbox" id="evidenceAsia" checked>
+                                    <label for="evidenceAsia" style="margin: 0;">Asia:</label>
+                                    <select id="asiaValue">
+                                        <option value="true">True</option>
+                                        <option value="false">False</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="evidence-item">
+                                    <input type="checkbox" id="evidenceXRay" checked>
+                                    <label for="evidenceXRay" style="margin: 0;">X-Ray:</label>
+                                    <select id="xrayValue">
+                                        <option value="true">True (Positive)</option>
+                                        <option value="false">False (Negative)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="evidence-item">
+                                    <input type="checkbox" id="evidenceSmoker">
+                                    <label for="evidenceSmoker" style="margin: 0;">Smoker:</label>
+                                    <select id="smokerValue">
+                                        <option value="true">True</option>
+                                        <option value="false">False</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="query-section">
+                            <h4>Inference Algorithms</h4>
+                            <div class="samples-input">
+                                <label>Samples:</label>
+                                <input type="number" id="numSamples" value="10000" min="1000" max="100000" step="1000">
+                            </div>
+                            <button class="btn btn-primary" onclick="runAllInference()">Run All Algorithms</button>
+                        </div>
+                    </div>
+                    
+                    <div class="results" id="results">
+                        <div class="result-header">Results will appear here...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="network-viz">
+                <h3>📊 Medical Diagnosis Network</h3>
+                <canvas id="networkCanvas" width="600" height="500"></canvas>
+                
+                <div class="info-box">
+                    <h4>Network Variables</h4>
+                    <p><strong>A</strong> = Visited Asia | <strong>S</strong> = Smoker | <strong>T</strong> = Tuberculosis<br>
+                    <strong>L</strong> = Lung Cancer | <strong>B</strong> = Bronchitis | <strong>E</strong> = Either (T or L)<br>
+                    <strong>X</strong> = Positive X-Ray | <strong>D</strong> = Dyspnea (shortness of breath)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="bayesian_network.js"></script>
+</body>
+</html>

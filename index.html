@@ -15,75 +15,128 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
             min-height: 100vh;
-            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+        
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
         }
         
         .container {
             max-width: 1200px;
             margin: 0 auto;
-        }
-        
-        header {
-            text-align: center;
-            color: white;
-            padding: 60px 20px;
-        }
-        
-        header h1 {
-            font-size: 3.5em;
-            margin-bottom: 15px;
-            font-weight: 700;
-            letter-spacing: -1px;
-        }
-        
-        header p {
-            font-size: 1.3em;
-            opacity: 0.95;
-            font-weight: 300;
+            padding: 40px 20px;
         }
         
         .projects-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
             gap: 30px;
-            padding: 40px 20px;
         }
         
         .project-card {
             background: white;
-            border-radius: 12px;
+            border-radius: 15px;
             overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
             transition: transform 0.3s ease, box-shadow 0.3s ease;
             cursor: pointer;
         }
         
         .project-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
         }
         
         .project-image {
-            width: 100%;
             height: 200px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 4em;
+            font-size: 5em;
+            color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .project-image::before {
+            content: attr(data-emoji);
+            position: absolute;
             color: white;
+            transition: all 0.6s ease-out;
         }
         
-        .project-card.search .project-image {
-            background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);
+        .search .project-image { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .grid .project-image { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); }
+        .csp .project-image { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .probability .project-image { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .bayesian .project-image { background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%); }
+        .hmm .project-image { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); }
+        
+        /* Icon-specific hover animations */
+        .search:hover .project-image::before {
+            animation: melt-search 6s ease-in-out infinite;
         }
         
-        .project-card.csp .project-image {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        .grid:hover .project-image::before {
+            animation: melt-grid 6s ease-in-out infinite;
         }
         
-        .project-card.grid .project-image {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        .csp:hover .project-image::before {
+            animation: melt-csp 6s ease-in-out infinite;
+        }
+        
+        .probability:hover .project-image::before {
+            animation: melt-dice 6s ease-in-out infinite;
+        }
+        
+        .bayesian:hover .project-image::before {
+            animation: melt-brain 6s ease-in-out infinite;
+        }
+        
+        .hmm:hover .project-image::before {
+            animation: melt-dna 6s ease-in-out infinite;
+        }
+        
+        @keyframes melt-search {
+            0%, 100% { transform: scale(1) rotate(0deg) skewX(0deg); }
+            50% { transform: scale(1.6, 2.0) rotate(20deg) skewX(-40deg); }
+        }
+        
+        @keyframes melt-grid {
+            0%, 100% { transform: scale(1) translateY(0) skewY(0deg); }
+            50% { transform: scale(1.8, 1.0) translateY(-20px) skewY(35deg); }
+        }
+        
+        @keyframes melt-csp {
+            0%, 100% { transform: scale(1) rotate(0deg) skewX(0deg); }
+            50% { transform: scale(1.0, 2.0) rotate(270deg) skewX(50deg); }
+        }
+        
+        @keyframes melt-dice {
+            0%, 100% { transform: scale(1) rotate(0deg) skewY(0deg); }
+            50% { transform: scale(2.0, 0.8) rotate(45deg) skewY(-45deg); }
+        }
+        
+        @keyframes melt-brain {
+            0%, 100% { transform: scale(1) rotate(0deg) skewX(0deg); }
+            50% { transform: scale(0.9, 2.2) rotate(-20deg) skewX(55deg); }
+        }
+        
+        @keyframes melt-dna {
+            0%, 100% { transform: scale(1) rotate(0deg) skewY(0deg) skewX(0deg); }
+            50% { transform: scale(1.9, 1.4) rotate(35deg) skewY(40deg) skewX(-35deg); }
         }
         
         .project-content {
@@ -98,7 +151,7 @@
         
         .project-content p {
             color: #6b7280;
-            line-height: 1.6;
+            line-height: 1.7;
             margin-bottom: 20px;
         }
         
@@ -133,23 +186,6 @@
             background: #2563eb;
         }
         
-        .coming-soon {
-            background: #e5e7eb;
-            color: #6b7280;
-            cursor: not-allowed;
-        }
-        
-        .coming-soon:hover {
-            background: #e5e7eb;
-            transform: none;
-        }
-        
-        .coming-soon .project-link {
-            background: #9ca3af;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-        
         footer {
             text-align: center;
             color: white;
@@ -158,74 +194,117 @@
         }
         
         @media (max-width: 768px) {
-            header h1 {
-                font-size: 2.5em;
-            }
-            
             .projects-grid {
                 grid-template-columns: 1fr;
+            }
+            header h1 {
+                font-size: 2em;
             }
         }
     </style>
 </head>
 <body>
+    <header>
+        <h1>AI & Machine Learning Projects</h1>
+        <p>Interactive Visualizations & Algorithms</p>
+    </header>
+    
     <div class="container">
-        <header>
-            <h1>AI Projects Portfolio</h1>
-            <p>Exploring Artificial Intelligence through Interactive Visualizations</p>
-        </header>
-        
         <div class="projects-grid">
-            <!-- Search Algorithms Project -->
+            <!-- Pathfinding -->
             <div class="project-card search" onclick="window.location.href='search_visualization.html'">
-                <div class="project-image">🔍</div>
+                <div class="project-image" data-emoji="🗺️">🗺️</div>
                 <div class="project-content">
-                    <h2>Search Algorithms</h2>
-                    <p>Interactive visualization of Breadth-First Search and Uniform Cost Search on the Romania Map problem. Watch algorithms explore the graph in real-time.</p>
+                    <h2>Pathfinding Algorithms</h2>
+                    <p>Interactive map showing how AI finds the shortest route between cities. Compare different search strategies in real-time.</p>
                     <div class="project-tags">
-                        <span class="tag">BFS</span>
-                        <span class="tag">UCS</span>
-                        <span class="tag">Graph Search</span>
                         <span class="tag">Pathfinding</span>
+                        <span class="tag">Animation</span>
+                        <span class="tag">Visualization</span>
                     </div>
                     <a href="search_visualization.html" class="project-link">View Project →</a>
                 </div>
             </div>
-            
-            <!-- Grid Search Project -->
+
+            <!-- Smart Navigation -->
             <div class="project-card grid" onclick="window.location.href='grid_search.html'">
-                <div class="project-image">🗺️</div>
+                <div class="project-image" data-emoji="🎯">🎯</div>
                 <div class="project-content">
-                    <h2>Grid Search & Heuristics</h2>
-                    <p>Explore A* search, Manhattan distance, and custom heuristics on grid-based problems with obstacles and varying terrain costs.</p>
+                    <h2>Smart Navigation</h2>
+                    <p>Watch AI navigate through different terrains (grass, hills, mountains) to find the optimal path using intelligent heuristics.</p>
                     <div class="project-tags">
-                        <span class="tag">A* Search</span>
-                        <span class="tag">Heuristics</span>
-                        <span class="tag">Grid World</span>
+                        <span class="tag">A* Algorithm</span>
+                        <span class="tag">Terrain Costs</span>
+                        <span class="tag">Real-time</span>
                     </div>
                     <a href="grid_search.html" class="project-link">View Project →</a>
                 </div>
             </div>
-            
-            <!-- CSP Project -->
+
+            <!-- Map Coloring -->
             <div class="project-card csp" onclick="window.location.href='csp_solver.html'">
-                <div class="project-image">🧩</div>
+                <div class="project-image" data-emoji="🧩">🧩</div>
                 <div class="project-content">
-                    <h2>Constraint Satisfaction</h2>
-                    <p>Solve CSP problems like map coloring and type inference using backtracking search with constraint propagation.</p>
+                    <h2>Map Coloring Puzzle</h2>
+                    <p>Solve the classic map coloring problem: color regions so no neighbors share the same color. Watch the AI solve it step-by-step!</p>
                     <div class="project-tags">
-                        <span class="tag">CSP</span>
-                        <span class="tag">Backtracking</span>
+                        <span class="tag">Puzzles</span>
                         <span class="tag">Constraints</span>
+                        <span class="tag">Animation</span>
                     </div>
                     <a href="csp_solver.html" class="project-link">View Project →</a>
                 </div>
             </div>
+
+            <!-- Paradoxical Dice -->
+            <div class="project-card probability" onclick="window.location.href='dice_simulator.html'">
+                <div class="project-image" data-emoji="🎲">🎲</div>
+                <div class="project-content">
+                    <h2>Paradoxical Dice</h2>
+                    <p>Discover dice that work like Rock-Paper-Scissors! Red beats Green, Green beats Blue, but Blue beats Red. Run thousands of simulations.</p>
+                    <div class="project-tags">
+                        <span class="tag">Probability</span>
+                        <span class="tag">Paradox</span>
+                        <span class="tag">Simulation</span>
+                    </div>
+                    <a href="dice_simulator.html" class="project-link">View Project →</a>
+                </div>
+            </div>
+
+            <!-- Medical Diagnosis -->
+            <div class="project-card bayesian" onclick="window.location.href='bayesian_network.html'">
+                <div class="project-image" data-emoji="🧠">🧠</div>
+                <div class="project-content">
+                    <h2>Medical Diagnosis AI</h2>
+                    <p>See how AI diagnoses diseases using probability. Input symptoms and watch different algorithms predict outcomes.</p>
+                    <div class="project-tags">
+                        <span class="tag">Machine Learning</span>
+                        <span class="tag">Predictions</span>
+                        <span class="tag">Healthcare</span>
+                    </div>
+                    <a href="bayesian_network.html" class="project-link">View Project →</a>
+                </div>
+            </div>
+
+            <!-- DNA Pattern Recognition -->
+            <div class="project-card hmm" onclick="window.location.href='hmm_visualization.html'">
+                <div class="project-image" data-emoji="🧬">🧬</div>
+                <div class="project-content">
+                    <h2>DNA Pattern Recognition</h2>
+                    <p>AI that learns to detect patterns in DNA sequences. Watch it identify hidden patterns using machine learning.</p>
+                    <div class="project-tags">
+                        <span class="tag">Pattern Recognition</span>
+                        <span class="tag">DNA Analysis</span>
+                        <span class="tag">Learning</span>
+                    </div>
+                    <a href="hmm_visualization.html" class="project-link">View Project →</a>
+                </div>
+            </div>
         </div>
-        
-        <footer>
-            <p>Built with HTML, CSS, and JavaScript | AI Course Projects</p>
-        </footer>
     </div>
+    
+    <footer>
+        <p>Built with HTML, CSS, and JavaScript | All algorithms implemented from scratch</p>
+    </footer>
 </body>
 </html>

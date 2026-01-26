@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hidden Markov Model Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+        
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .explanation {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .explanation h3 {
+            color: #f59e0b;
+            margin-bottom: 15px;
+        }
+        
+        .explanation p {
+            color: #78716c;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+        
+        .controls {
+            background: #f9fafb;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .controls h3 {
+            color: #3b82f6;
+            margin-bottom: 20px;
+        }
+        
+        .control-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .control-group label {
+            font-weight: 600;
+            color: #4b5563;
+            min-width: 120px;
+        }
+        
+        .control-group input {
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            width: 150px;
+        }
+        
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-secondary {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #059669;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .visualization {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .visualization h3 {
+            color: #3b82f6;
+            margin-bottom: 20px;
+        }
+        
+        .sequence-display {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .sequence-row {
+            display: flex;
+            gap: 2px;
+            margin-bottom: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+        
+        .sequence-item {
+            min-width: 20px;
+            height: 40px;
+            border-radius: 4px;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .state-cgd {
+            background: #1f2937;
+        }
+        
+        .state-cgs {
+            background: #f3f4f6;
+        }
+        
+        .obs-red {
+            background: #ef4444;
+        }
+        
+        .obs-green {
+            background: #10b981;
+        }
+        
+        .obs-blue {
+            background: #3b82f6;
+        }
+        
+        .obs-yellow {
+            background: #fbbf24;
+        }
+        
+        .matrices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .matrix-panel {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .matrix-panel h4 {
+            color: #4b5563;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+        }
+        
+        th {
+            background: #3b82f6;
+            color: white;
+            font-weight: 600;
+        }
+        
+        td {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        
+        .comparison {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .comparison h3 {
+            color: #8b5cf6;
+            margin-bottom: 20px;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        
+        .comparison-item {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .comparison-item h5 {
+            color: #1f2937;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        
+        .legend {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .legend h4 {
+            color: #4b5563;
+            margin-bottom: 15px;
+        }
+        
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            border: 2px solid #333;
+        }
+        
+        @media (max-width: 1200px) {
+            .matrices {
+                grid-template-columns: 1fr;
+            }
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-button">← Portfolio</a>
+            <h1>Hidden Markov Model</h1>
+            <p>DNA Sequence Analysis with CpG Islands</p>
+        </header>
+        
+        <div class="content">
+            <div style="background: #fffbeb; border-left: 4px solid #f59e0b; padding: 25px; border-radius: 12px; margin-bottom: 30px;">
+                <h3 style="color: #f59e0b; margin-bottom: 15px; font-size: 1.4em;">🎯 What is this?</h3>
+                <p style="color: #78716c; line-height: 1.8; margin-bottom: 12px;">
+                    This AI learns to find hidden patterns in DNA sequences. You can see the DNA bases (A, C, G, T shown as colors), but the underlying pattern (CpG Dense vs Sparse regions) is hidden.
+                </p>
+                <p style="color: #78716c; line-height: 1.8; margin-bottom: 12px;">
+                    <strong>The Goal:</strong> Watch three different learning methods reconstruct two probability matrices from data:
+                </p>
+                <ul style="color: #78716c; line-height: 1.8; margin-left: 20px; margin-bottom: 12px;">
+                    <li><strong>Transition Matrix:</strong> Probability of switching between hidden states (CGD ↔ CGS)</li>
+                    <li><strong>Emission Matrix:</strong> Probability of seeing each DNA base (A, C, G, T) in each hidden state</li>
+                </ul>
+                <p style="color: #78716c; line-height: 1.8;">
+                    <strong>Three Learning Methods:</strong> (1) Original model (the true answer), (2) Supervised learning (learns from labeled data), (3) Unsupervised learning (figures it out from observations alone!)
+                </p>
+            </div>
+            
+            <div class="explanation">
+                <h3>🧬 Technical Details</h3>
+                <p>
+                    <strong>Hidden States:</strong> CGD (CpG Dense) and CGS (CpG Sparse) - regions with different nucleotide patterns<br>
+                    <strong>Observations:</strong> DNA bases A, C, G, T (shown as Red, Green, Blue, Yellow)<br>
+                    <strong>The Challenge:</strong> Given only the colored sequence, can AI learn which parts are CGD vs CGS?
+                </p>
+            </div>
+            
+            <div class="controls">
+                <h3>⚙️ HMM Controls</h3>
+                <div class="control-group">
+                    <label>Sequence Length:</label>
+                    <input type="number" id="seqLength" value="100" min="10" max="500" step="10">
+                    <button class="btn btn-primary" onclick="generateSequence()">Generate New Sequence</button>
+                    <button class="btn btn-secondary" onclick="trainModels()">Train Models</button>
+                </div>
+            </div>
+            
+            <div class="visualization">
+                <h3>📊 HMM Sequence Visualization</h3>
+                <div class="sequence-display">
+                    <h4 style="color: #4b5563; margin-bottom: 10px;">Hidden States (CGD = Black, CGS = White)</h4>
+                    <div class="sequence-row" id="statesDisplay"></div>
+                </div>
+                <div class="sequence-display">
+                    <h4 style="color: #4b5563; margin-bottom: 10px;">Observations (A=Red, C=Green, G=Blue, T=Yellow)</h4>
+                    <div class="sequence-row" id="obsDisplay"></div>
+                </div>
+                
+                <div class="legend">
+                    <h4>Legend</h4>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <div class="legend-box state-cgd"></div>
+                            <span><strong>CGD</strong> - CpG Dense (Black)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box state-cgs"></div>
+                            <span><strong>CGS</strong> - CpG Sparse (White)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box obs-red"></div>
+                            <span><strong>A</strong> - Adenine (Red)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box obs-green"></div>
+                            <span><strong>C</strong> - Cytosine (Green)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box obs-blue"></div>
+                            <span><strong>G</strong> - Guanine (Blue)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box obs-yellow"></div>
+                            <span><strong>T</strong> - Thymine (Yellow)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="comparison">
+                <h3>🔍 Model Comparison: Original vs Supervised vs Unsupervised</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-item">
+                        <h5>Original Model</h5>
+                        <div class="matrices">
+                            <div class="matrix-panel">
+                                <h4>Transition Matrix</h4>
+                                <table id="originalTrans"></table>
+                            </div>
+                            <div class="matrix-panel">
+                                <h4>Emission Matrix</h4>
+                                <table id="originalEmit"></table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-item">
+                        <h5>Supervised Learning</h5>
+                        <div class="matrices">
+                            <div class="matrix-panel">
+                                <h4>Transition Matrix</h4>
+                                <table id="supervisedTrans"></table>
+                            </div>
+                            <div class="matrix-panel">
+                                <h4>Emission Matrix</h4>
+                                <table id="supervisedEmit"></table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-item">
+                        <h5>Unsupervised Learning</h5>
+                        <div class="matrices">
+                            <div class="matrix-panel">
+                                <h4>Transition Matrix</h4>
+                                <table id="unsupervisedTrans"></table>
+                            </div>
+                            <div class="matrix-panel">
+                                <h4>Emission Matrix</h4>
+                                <table id="unsupervisedEmit"></table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="hmm_visualization.js"></script>
+</body>
+</html>

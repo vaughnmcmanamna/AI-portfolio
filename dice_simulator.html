@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Non-Transitive Dice Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+        
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .dice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .die-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 3px solid;
+            transition: transform 0.2s ease;
+        }
+        
+        .die-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .die-card.red { border-color: #ef4444; }
+        .die-card.green { border-color: #10b981; }
+        .die-card.blue { border-color: #3b82f6; }
+        
+        .die-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            text-align: center;
+        }
+        
+        .die-card.red h3 { color: #ef4444; }
+        .die-card.green h3 { color: #10b981; }
+        .die-card.blue h3 { color: #3b82f6; }
+        
+        .die-faces {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .face {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .die-card.red .face { background: #ef4444; }
+        .die-card.green .face { background: #10b981; }
+        .die-card.blue .face { background: #3b82f6; }
+        
+        .probability-dist {
+            background: #f9fafb;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            text-align: center;
+        }
+        
+        .battle-section {
+            background: #f9fafb;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .battle-section h3 {
+            color: #3b82f6;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+        
+        .battle-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .battle-controls select {
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .battle-controls input {
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 150px;
+        }
+        
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-secondary {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #059669;
+        }
+        
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .result-card h4 {
+            color: #4b5563;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .winner {
+            font-size: 1.8em;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            font-weight: 600;
+            color: #6b7280;
+        }
+        
+        .stat-value {
+            font-weight: 700;
+            color: #3b82f6;
+        }
+        
+        .chart-container {
+            margin-top: 20px;
+        }
+        
+        canvas {
+            max-width: 100%;
+        }
+        
+        .explanation {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .explanation h3 {
+            color: #f59e0b;
+            margin-bottom: 15px;
+        }
+        
+        .explanation p {
+            line-height: 1.8;
+            color: #78716c;
+            margin-bottom: 10px;
+        }
+        
+        .explanation strong {
+            color: #92400e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-button">← Portfolio</a>
+            <h1>Non-Transitive Dice Simulator</h1>
+            <p>Probability Paradox: Rock-Paper-Scissors with Dice</p>
+        </header>
+        
+        <div class="content">
+            <div style="background: #fffbeb; border-left: 4px solid #f59e0b; padding: 25px; border-radius: 12px; margin-bottom: 30px;">
+                <h3 style="color: #f59e0b; margin-bottom: 15px; font-size: 1.4em;">🎯 What is this?</h3>
+                <p style="color: #78716c; line-height: 1.8; margin-bottom: 12px;">
+                    These dice demonstrate a probability paradox. Each die has different numbers on its faces, creating an unexpected cycle where there's no single "best" die.
+                </p>
+                <p style="color: #78716c; line-height: 1.8; margin-bottom: 12px;">
+                    <strong>The Goal:</strong> Use Monte Carlo simulation (repeated random trials) to empirically verify the win probabilities. Run thousands of dice battles to see the pattern emerge from the data.
+                </p>
+                <ul style="color: #78716c; line-height: 1.8; margin-left: 20px; margin-bottom: 12px;">
+                    <li><strong>Red vs Green:</strong> Red wins ~56% of the time</li>
+                    <li><strong>Green vs Blue:</strong> Green wins ~56% of the time</li>
+                    <li><strong>Blue vs Red:</strong> Blue wins ~56% of the time (the paradox!)</li>
+                </ul>
+                <p style="color: #78716c; line-height: 1.8;">
+                    This violates transitivity (if A > B and B > C, we expect A > C, but here C > A). The win probabilities can be calculated exactly by considering all possible roll combinations.
+                </p>
+            </div>
+            
+            <div class="explanation">
+                <h3>🎲 How It Works</h3>
+                <p>
+                    Each die has six faces with different numbers. When two dice battle, the higher number wins that round. Run thousands of battles to see which die wins more often!
+                </p>
+                <p>
+                    <strong>The Paradox:</strong> Red beats Green (~56%), Green beats Blue (~56%), but Blue beats Red (~56%)!
+                </p>
+            </div>
+            
+            <div class="dice-grid">
+                <div class="die-card red">
+                    <h3>🎲 Red Die</h3>
+                    <div class="die-faces">
+                        <div class="face">2</div>
+                        <div class="face">2</div>
+                        <div class="face">4</div>
+                        <div class="face">4</div>
+                        <div class="face">9</div>
+                        <div class="face">9</div>
+                    </div>
+                    <div class="probability-dist">
+                        Values: [2, 4, 9]<br>
+                        P(X): [2/6, 2/6, 2/6]
+                    </div>
+                </div>
+                
+                <div class="die-card green">
+                    <h3>🎲 Green Die</h3>
+                    <div class="die-faces">
+                        <div class="face">3</div>
+                        <div class="face">3</div>
+                        <div class="face">5</div>
+                        <div class="face">5</div>
+                        <div class="face">7</div>
+                        <div class="face">7</div>
+                    </div>
+                    <div class="probability-dist">
+                        Values: [3, 5, 7]<br>
+                        P(X): [2/6, 2/6, 2/6]
+                    </div>
+                </div>
+                
+                <div class="die-card blue">
+                    <h3>🎲 Blue Die</h3>
+                    <div class="die-faces">
+                        <div class="face">1</div>
+                        <div class="face">1</div>
+                        <div class="face">6</div>
+                        <div class="face">6</div>
+                        <div class="face">8</div>
+                        <div class="face">8</div>
+                    </div>
+                    <div class="probability-dist">
+                        Values: [1, 6, 8]<br>
+                        P(X): [2/6, 2/6, 2/6]
+                    </div>
+                </div>
+            </div>
+            
+            <div class="battle-section">
+                <h3>⚔️ Dice Battle Simulator</h3>
+                <div class="battle-controls">
+                    <select id="die1">
+                        <option value="red">Red Die</option>
+                        <option value="green">Green Die</option>
+                        <option value="blue">Blue Die</option>
+                    </select>
+                    
+                    <span style="font-weight: bold; font-size: 1.2em;">VS</span>
+                    
+                    <select id="die2">
+                        <option value="red">Red Die</option>
+                        <option value="green" selected>Green Die</option>
+                        <option value="blue">Blue Die</option>
+                    </select>
+                    
+                    <label style="font-weight: 600;">Simulations:</label>
+                    <input type="number" id="numSamples" value="10000" min="100" max="1000000">
+                    
+                    <button class="btn btn-primary" onclick="runBattle()">Battle!</button>
+                    <button class="btn btn-secondary" onclick="runAllBattles()">Test All Pairs</button>
+                </div>
+                
+                <div id="results" class="results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="dice_simulator.js"></script>
+</body>
+</html>
